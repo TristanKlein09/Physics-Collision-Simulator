@@ -1,4 +1,6 @@
 import java.util.ArrayList;
+import javax.swing.*;
+import java.awt.*;
 
 public class PhysicsEngine {
     private static PhysicsEngine instance;
@@ -52,8 +54,8 @@ public class PhysicsEngine {
         b.position = b.position.add(b.velocity.scale(deltaTime)); // Equivalent of position += velocity * deltaTime
     }
 
-    public void spawnCircleBody(Vector2D position, Vector2D velocity, Vector2D acceleration, double mass, double radius, double restitution) {
-        Body ball = new Body(position, velocity, acceleration, mass, radius, restitution);
+    public void spawnCircleBody(Vector2D position, Vector2D velocity, Vector2D acceleration, double mass, double radius, double restitution, Color colour) {
+        Body ball = new Body(position, velocity, acceleration, mass, radius, restitution, colour);
         bodyList.add(ball);
     }
 
