@@ -33,12 +33,12 @@ public class SimulationPanel extends JPanel {
 
         //Draw all bodies
         for (Body b : physicsEngine.bodyList) {
-            drawCircle(g2D, b);
+            drawCircle(g2D, b, b.colour);
         }
     }
 
     //Logic for drawing a circle
-    private void drawCircle(Graphics2D g2D, Body b) {
+    private void drawCircle(Graphics2D g2D, Body b, Color colour) {
         double x = b.position.x;
         double y = b.position.y;
         double r = b.radius;
@@ -47,8 +47,8 @@ public class SimulationPanel extends JPanel {
         int drawX = (int)(x - r);
         int drawY = (int)(y - r);
         int diameter = (int)(r * 2);
-
-        g2D.setColor(Color.RED);
+        
+        g2D.setColor(colour);
         g2D.fillOval(drawX, drawY, diameter, diameter);
 
         float borderThickness = (float) (r * borderFactor);
@@ -64,6 +64,6 @@ public class SimulationPanel extends JPanel {
             g2D.drawRect(drawX, drawY, aabbX, aabbY);
         }
 
-        g2D.setColor(Color.ORANGE);
+        //g2D.setColor(Color.ORANGE);
     }
 }
