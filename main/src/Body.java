@@ -1,3 +1,6 @@
+import java.awt.*;
+import javax.swing.*;
+
 //Currently only a 2D Circular body
 public class Body {
     public Vector2D position; //Position to the centre
@@ -13,11 +16,14 @@ public class Body {
     public double aabbMaxX;
     public double aabbMinY;
     public double aabbMaxY;
+    
+    public Color colour;
 
-    Body(Vector2D position, Vector2D velocity, Vector2D acceleration, double mass, double radius, double restitution) {
+    Body(Vector2D position, Vector2D velocity, Vector2D acceleration, double mass, double radius, double restitution, Color colour) {
         this.position = position;
         this.velocity = velocity;
         this.acceleration = acceleration;
+        this.colour = colour;
 
         this.mass = mass;
         if (mass <= 0) throw new IllegalArgumentException("Mass must be greater than zero.");
