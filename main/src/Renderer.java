@@ -2,13 +2,14 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 
-public class Renderer extends JFrame{
+public class Renderer extends JFrame{ 
     private static Renderer instance;
     public boolean simActive = false;
     public boolean antialiasing = true; //The checkbox is automatically selected
     public boolean showAABB = true;
     public boolean toggleGravity = true;
     public String[] shapeOptions = {"Circle"};
+    public static String[] colourOptions = {"Red", "Green", "Blue", "Cyan", "Orange", "Pink", "Yellow"};
 
     public Insets subTitleInsets = new Insets(10, 10, 10, 10);
     public Insets labelInsets = new Insets(5, 5, 5, 5);
@@ -36,6 +37,9 @@ public class Renderer extends JFrame{
     public JCheckBox showAABBBox= new JCheckBox("Show AABBs", true); //Checkboxes
     public JCheckBox toggleGravityBox = new JCheckBox("Toggle Gravity", true);
     public JComboBox objectComboBox = new JComboBox(shapeOptions);
+    //Colours
+    public static JComboBox colourComboBox = new JComboBox(colourOptions);
+    public JLabel colourLabel = new JLabel("Colour:");
     public JTextField circleRadiusText = new JTextField(10);
     public JTextField objectMassText = new JTextField(10);
     public JTextField objectRestitutionText = new JTextField(10);
@@ -52,10 +56,13 @@ public class Renderer extends JFrame{
     public JLabel positionLabel = new JLabel("Position (x,y):");
     public JLabel accelerationLabel = new JLabel("Acceleration (x,y):");
     public JLabel timePerStepLabel = new JLabel("Time per step: N/A");
+    public JLabel upsLabel = new JLabel("UPS: N/A");
 
     //Simulation Panel
     //All the drawing logic will happen here
     public SimulationPanel simulationPanel = new SimulationPanel(PhysicsEngine.getPEInstance(), this);
+    
+    public long startTime = 0;
 
     Renderer() {
         instance = this;
@@ -109,6 +116,15 @@ public class Renderer extends JFrame{
         debugPanel.add(timePerStepLabel, gbc);
 
         timePerStepLabel.setPreferredSize(new Dimension(150, 20));
+        
+        gbc.gridy++;
+        gbc.gridwidth = 1;
+        gbc.insets = labelInsets;
+        gbc.anchor = GridBagConstraints.WEST;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        debugPanel.add(upsLabel, gbc);
+
+        upsLabel.setPreferredSize(new Dimension(150, 20));
 
         gbc.gridy++;
         gbc.gridwidth = 1;
@@ -140,6 +156,19 @@ public class Renderer extends JFrame{
         gbc.gridx++;
         gbc.anchor = GridBagConstraints.EAST;
         debugPanel.add(objectComboBox, gbc);
+        
+        //Colours
+        gbc.gridx--;
+        gbc.gridy++;
+        gbc.gridwidth = 1;
+        gbc.insets = labelInsets;
+        gbc.fill = GridBagConstraints.NONE;
+        gbc.anchor = GridBagConstraints.WEST;
+        debugPanel.add(colourLabel, gbc);
+
+        gbc.gridx++;
+        gbc.anchor = GridBagConstraints.EAST;
+        debugPanel.add(colourComboBox, gbc);
 
         gbc.gridx--;
         gbc.gridy++;
@@ -236,12 +265,12 @@ public class Renderer extends JFrame{
 
 
         //Spawning circles
-        physicsEngine.spawnCircleBody(new Vector2D(400, 400), new Vector2D(400, 400), new Vector2D(0, 981), 1, 25, 1);
-        physicsEngine.spawnCircleBody(new Vector2D(500, 500), new Vector2D(500, 500), new Vector2D(0, 981), 2, 50, 1);
-        physicsEngine.spawnCircleBody(new Vector2D(300, 300), new Vector2D(-400, -400), new Vector2D(0, 981), 1.25, 30, 1);
-        physicsEngine.spawnCircleBody(new Vector2D(100, 200), new Vector2D(-600, -500), new Vector2D(0, 981), 0.25, 15, 1);
-        physicsEngine.spawnCircleBody(new Vector2D(150, 300), new Vector2D(500, -200), new Vector2D(0, 981), 1, 20, 1);
-        physicsEngine.spawnCircleBody(new Vector2D(600, 600), new Vector2D(-500, 200), new Vector2D(0, 981), 1.5, 35, 1);
+        physicsEngine.spawnCircleBody(new Vector2D(400, 400), new Vector2D(400, 400), new Vector2D(0, 981), 1, 25, 1, Color.YELLOW);
+        physicsEngine.spawnCircleBody(new Vector2D(500, 500), new Vector2D(500, 500), new Vector2D(0, 981), 2, 50, 1, Color.ORANGE);
+        physicsEngine.spawnCircleBody(new Vector2D(300, 300), new Vector2D(-400, -400), new Vector2D(0, 981), 1.25, 30, 1, Color.BLUE);
+        physicsEngine.spawnCircleBody(new Vector2D(100, 200), new Vector2D(-600, -500), new Vector2D(0, 981), 0.25, 15, 1, Color.CYAN);
+        physicsEngine.spawnCircleBody(new Vector2D(150, 300), new Vector2D(500, -200), new Vector2D(0, 981), 1, 20, 1, Color.RED);
+        physicsEngine.spawnCircleBody(new Vector2D(600, 600), new Vector2D(-500, 200), new Vector2D(0, 981), 1.5, 35, 1, Color.GREEN);
 
 
         simActive = true;
@@ -249,6 +278,8 @@ public class Renderer extends JFrame{
 
     public static void main(String[] args) {
         Renderer renderer = new Renderer();
+        Time time = new Time();
+        renderer.startTime = time.startTime();
         PhysicsEngine physicsEngine = PhysicsEngine.getPEInstance();
         DebugParser debugParser = new DebugParser();
 
@@ -311,9 +342,40 @@ public class Renderer extends JFrame{
                     double mass = debugParser.parseDouble(renderer.objectMassText.getText());
                     double restitution = debugParser.parseDouble(renderer.objectRestitutionText.getText());
                     double radius = debugParser.parseDouble(renderer.circleRadiusText.getText());
+                    
+                    String colourStr = (String) colourComboBox.getSelectedItem();
+                    Color colour = Color.RED; //Default colour
+                    
+                    
+                    switch (colourStr) {
+                        case "Red":
+                            colour = Color.RED;
+                            break;
+                        case "Blue":
+                            colour = Color.BLUE;
+                            break;
+                        case "Green":
+                            colour = Color.GREEN;
+                            break;
+                        case "Cyan":
+                            colour = Color.CYAN;
+                            break;
+                        case "Orange":
+                            colour = Color.ORANGE;
+                            break;
+                        case "Pink":
+                            colour = Color.PINK;
+                            break;
+                        case "Yellow":
+                            colour = Color.YELLOW;
+                            break;
+                        default:
+                            colour = Color.RED;
+                            break;       
+                    }
 
                     if (renderer.objectComboBox.getSelectedIndex() == 0) { //Is a circle
-                        physicsEngine.spawnCircleBody(position, velocity, acceleration, mass, radius, restitution);
+                        physicsEngine.spawnCircleBody(position, velocity, acceleration, mass, radius, restitution, colour);
                     }
 
                 }
@@ -336,13 +398,19 @@ public class Renderer extends JFrame{
                     );
 
                     renderer.timePerStepLabel.setText("Time per step: " + physicsEngine.timePerStep);
-
+                    
+                    //Create a new timer to update the fps counter every 250ms
+                    if (time.endTime(renderer.startTime) >= 250) {
+                        renderer.upsLabel.setText("UPS: " + (int) (1000 / physicsEngine.timePerStep));
+                        renderer.startTime = time.startTime();
+                    }
+                    
                     physicsEngine.step(); //Updates the physics
                     renderer.simulationPanel.repaint();
                 }
                 renderer.repaint();
             });
-            timer.start();;
+            timer.start();            
         });
     }
 }
